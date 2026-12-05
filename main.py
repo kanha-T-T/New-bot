@@ -2953,4 +2953,348 @@ if __name__ == "__main__":
             "DISCORD_TOKEN is missing. Add it in Railway Variables."
         )
 
+    
+# ==========================================
+# VEXORA PROFILE + PREMIUM HELP
+# ==========================================
+
+OWNER_ID = 1495419933943922920
+
+
+async def check_owner(interaction):
+    if interaction.user.id != OWNER_ID:
+        await interaction.response.send_message(
+            "❌ Only the Vexora owner can use this command.",
+            ephemeral=True
+        )
+        return False
+    return True
+
+
+async def get_bot_member(guild):
+    return guild.get_member(bot.user.id)
+
+
+# ==========================================
+# SERVER-SPECIFIC PROFILE
+# ADMIN ONLY
+# ==========================================
+
+@tree.command(name="serverpfp", description="Set Vexora's server avatar")
+@app_commands.checks.has_permissions(administrator=True)
+async def serverpfp(interaction, image: discord.Attachment):
+    await interaction.response.defer(ephemeral=True)
+
+    try:
+        if image.content_type not in (
+            "image/png", "image/jpeg",
+            "image/webp", "image/gif"
+        ):
+            return await interaction.followup.send(
+                "Upload PNG, JPG, WEBP or GIF.",
+                ephemeral=True
+            )
+
+        if image.size > 10 * 1024 * 1024:
+            return await interaction.followup.send(
+                "Image must be under 10 MB.",
+                ephemeral=True
+            )
+
+        member = await get_bot_member(interaction.guild)
+        await member.edit(avatar=await image.read())
+
+        await interaction.followup.send(
+            "✅ Server avatar updated!"
+        )
+
+    except discord.HTTPException as error:
+        await interaction.followup.send(
+            f"Update failed: {error}",
+            ephemeral=True
+        )
+
+
+@tree.command(name="serverbanner", description="Set Vexora's server banner")
+@app_commands.checks.has_permissions(administrator=True)
+async def serverbanner(interaction, image: discord.Attachment):
+    await interaction.response.defer(ephemeral=True)
+
+    try:
+        if image.content_type not in (
+            "image/png", "image/jpeg",
+            "image/webp", "image/gif"
+        ):
+            return await interaction.followup.send(
+                "Upload PNG, JPG, WEBP or GIF.",
+                ephemeral=True
+            )
+
+        if image.size > 10 * 1024 * 1024:
+            return await interaction.followup.send(
+                "Image must be under 10 MB.",
+                ephemeral=True
+            )
+
+        member = await get_bot_member(interaction.guild)
+        await member.edit(banner=await image.read())
+
+        await interaction.followup.send(
+            "✅ Server banner updated!"
+        )
+
+    except discord.HTTPException as error:
+        await interaction.followup.send(
+            f"Update failed: {error}",
+            ephemeral=True
+        )
+
+
+@tree.command(name="serverbio", description="Set Vexora's server bio")
+@app_commands.checks.has_permissions(administrator=True)
+async def serverbio(interaction, bio: str):
+
+    if len(bio) > 190:
+        return await interaction.response.send_message(
+            "Bio must be under 190 characters.",
+            ephemeral=True
+        )
+
+    try:
+        member = await get_bot_member(interaction.guild)
+        await member.edit(bio=bio)
+
+        await interaction.response.send_message(
+            "✅ Server bio updated!",
+            ephemeral=True
+        )
+
+    except discord.HTTPException as error:
+        await interaction.response.send_message(
+            f"Update failed: {error}",
+            ephemeral=True
+        )
+
+
+@tree.command(name="resetserverprofile", description="Reset server profile")
+@app_commands.checks.has_permissions(administrator=True)
+async def resetserverprofile(interaction):
+
+    try:
+        member = await get_bot_member(interaction.guild)
+
+        await member.edit(
+            avatar=None,
+            banner=None,
+            bio=None
+        )
+
+        await interaction.response.send_message(
+            "✅ Server profile reset!",
+            ephemeral=True
+        )
+
+    except discord.HTTPException as error:
+        await interaction.response.send_message(
+            f"Reset failed: {error}",
+            ephemeral=True
+        )
+
+
+# ==========================================
+# GLOBAL PROFILE
+# OWNER ONLY
+# ==========================================
+
+@tree.command(name="globalpfp", description="Change global bot avatar")
+async def globalpfp(interaction, image: discord.Attachment):
+
+    if not await check_owner(interaction):
+        return
+
+    await interaction.response.defer(ephemeral=True)
+
+    try:
+        if image.content_type not in (
+            "image/png", "image/jpeg",
+            "image/webp", "image/gif"
+        ):
+            return await interaction.followup.send(
+                "Upload PNG, JPG, WEBP or GIF.",
+                ephemeral=True
+            )
+
+        if image.size > 10 * 1024 * 1024:
+            return await interaction.followup.send(
+                "Image must be under 10 MB.",
+                ephemeral=True
+            )
+
+        await bot.user.edit(avatar=await image.read())
+
+        await interaction.followup.send(
+            "✅ Global avatar updated!"
+        )
+
+    except discord.HTTPException as error:
+        await interaction.followup.send(
+            f"Update failed: {error}",
+            ephemeral=True
+        )
+
+
+@tree.command(name="globalbanner", description="Change global bot banner")
+async def globalbanner(interaction, image: discord.Attachment):
+
+    if not await check_owner(interaction):
+        return
+
+    await interaction.response.defer(ephemeral=True)
+
+    try:
+        if image.content_type not in (
+            "image/png", "image/jpeg",
+            "image/webp", "image/gif"
+        ):
+            return await interaction.followup.send(
+                "Upload PNG, JPG, WEBP or GIF.",
+                ephemeral=True
+            )
+
+        if image.size > 10 * 1024 * 1024:
+            return await interaction.followup.send(
+                "Image must be under 10 MB.",
+                ephemeral=True
+            )
+
+        await bot.user.edit(banner=await image.read())
+
+        await interaction.followup.send(
+            "✅ Global banner updated!"
+        )
+
+    except discord.HTTPException as error:
+        await interaction.followup.send(
+            f"Update failed: {error}",
+            ephemeral=True
+        )
+
+
+# ==========================================
+# GLOBAL WATCHING / THINKING STATUS
+# OWNER ONLY
+# ==========================================
+
+@tree.command(name="globalstatus", description="Change global bot status")
+@app_commands.choices(
+    activity_type=[
+        app_commands.Choice(name="Watching", value="watching"),
+        app_commands.Choice(name="Thinking", value="thinking"),
+        app_commands.Choice(name="Playing", value="playing")
+    ]
+)
+async def globalstatus(
+    interaction,
+    activity_type: app_commands.Choice[str],
+    text: str
+):
+
+    if not await check_owner(interaction):
+        return
+
+    if len(text) > 128:
+        return await interaction.response.send_message(
+            "Status must be 128 characters or fewer.",
+            ephemeral=True
+        )
+
+    if activity_type.value == "watching":
+        activity = discord.Activity(
+            type=discord.ActivityType.watching,
+            name=text
+        )
+    elif activity_type.value == "thinking":
+        activity = discord.Game(name=f"Thinking... {text}")
+    else:
+        activity = discord.Game(name=text)
+
+    try:
+        await bot.change_presence(activity=activity)
+
+        await interaction.response.send_message(
+            f"✅ Global status updated: **{activity_type.name}: {text}**",
+            ephemeral=True
+        )
+
+    except discord.HTTPException as error:
+        await interaction.response.send_message(
+            f"Status update failed: {error}",
+            ephemeral=True
+        )
+
+
+# ==========================================
+# PREMIUM HELP
+# ==========================================
+
+@tree.command(name="premiumhelp", description="View Vexora premium features")
+async def premiumhelp(interaction):
+
+    embed = vex_embed(
+        "💎 VEXORA PREMIUM",
+        "Unlock additional features for your server!"
+    )
+
+    embed.add_field(
+        name="🔔 Ping on Join",
+        value="Normal: 1 ping\nPremium: Up to 3 pings",
+        inline=False
+    )
+
+    embed.add_field(
+        name="🔄 AutoPinger",
+        value=(
+            "Premium only\n"
+            "• Up to 5 channel slots\n"
+            "• Member rotation\n"
+            "• Individual slot controls\n"
+            "• Opt-in and opt-out"
+        ),
+        inline=False
+    )
+
+    embed.add_field(
+        name="⭐ Premium Commands",
+        value=(
+            "`/premiumstatus` — Check server premium\n"
+            "`/premiumhelp` — View premium features"
+        ),
+        inline=False
+    )
+
+    await interaction.response.send_message(embed=embed)
+
+
+@tree.command(name="premiumstatus", description="Check server premium status")
+async def premiumstatus(interaction):
+
+    enabled = await is_premium(interaction.guild.id)
+
+    if enabled:
+        description = (
+            "💎 **Premium Active!**\n"
+            "This server has access to premium features."
+        )
+    else:
+        description = (
+            "Normal plan active.\n"
+            "Use `/premiumhelp` to view premium features."
+        )
+
+    await interaction.response.send_message(
+        embed=vex_embed("Premium Status", description),
+        ephemeral=True
+    )
+
+
     bot.run(TOKEN)
